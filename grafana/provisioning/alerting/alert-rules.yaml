@@ -1,0 +1,74 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: food-ordering-latency-alerts
+    folder: Food Ordering
+    interval: 30s
+    rules:
+      - uid: food_ordering_p95_latency_high
+        title: High Backend 95th Percentile Latency
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              datasource:
+                type: prometheus
+                uid: prometheus
+              editorMode: code
+              expr: histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket[5m])))
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              datasource:
+                type: prometheus
+                uid: prometheus
+              editorMode: code
+              expr: sum(rate(http_server_requests_seconds_count[5m]))
+              instant: true
+              range: false
+              refId: B
+          - refId: C
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: []
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: "($A > 1) && ($B > 0.05)"
+              refId: C
+              type: math
+        noDataState: OK
+        execErrState: OK
+        for: 2m
+        annotations:
+          summary: "Backend 95th percentile latency exceeded 1s for 2 minutes"
+          description: "The Online Food Ordering backend p95 HTTP response latency is above 1 second with active request traffic (> 0.05 req/s)."
+        labels:
+          severity: warning
+          service: food-ordering-backend

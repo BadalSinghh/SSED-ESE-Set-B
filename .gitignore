@@ -1,0 +1,21 @@
+# Local environment & secrets
+.env
+*.local.yaml
+
+# Node / Angular
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# Java / Maven
+backend/target/
+*.jar
+*.war
+*.class
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/

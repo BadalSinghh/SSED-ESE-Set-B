@@ -15,9 +15,29 @@ public class MenuController {
     return Map.of("message","Demo order received","orderId","FOOD-"+System.currentTimeMillis(),"items",body.getOrDefault("items",List.of()));
   }
   @GetMapping("/health") public Map<String,String> health() { return Map.of("status","ok"); }
+
+  /**
+   * Controlled latency endpoint for demonstrating the Grafana 95th-percentile latency alert.
+   */
+  @GetMapping("/slow")
+  public Map<String,Object> slow(@RequestParam(defaultValue = "1500") long delayMs) throws InterruptedException {
+    long boundedDelay = Math.max(0L, Math.min(delayMs, 5000L));
+    Thread.sleep(boundedDelay);
+    return Map.of("status", "ok", "delayMs", boundedDelay);
+  }
 }
 
 @RestController
 class HealthController {
   @GetMapping("/health") public Map<String,String> health() { return Map.of("status","ok"); }
+
+  /**
+   * Controlled latency endpoint for demonstrating the Grafana 95th-percentile latency alert.
+   */
+  @GetMapping("/slow")
+  public Map<String,Object> slow(@RequestParam(defaultValue = "1500") long delayMs) throws InterruptedException {
+    long boundedDelay = Math.max(0L, Math.min(delayMs, 5000L));
+    Thread.sleep(boundedDelay);
+    return Map.of("status", "ok", "delayMs", boundedDelay);
+  }
 }
